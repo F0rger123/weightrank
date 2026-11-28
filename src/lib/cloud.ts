@@ -9,6 +9,9 @@ import {
   Database, get, getDatabase, onDisconnect, onValue, ref, remove, serverTimestamp, set, update,
 } from "firebase/database";
 import { Platform } from "react-native";
+import { friendCodeFor } from "@/domain/friendCode";
+
+export { friendCodeFor };
 
 /**
  * Cloud backend (Firebase, free Spark plan): accounts, progress sync, friends,
@@ -130,19 +133,6 @@ export async function pushProfile(uid: string, json: string, publicInfo: PublicI
 export type PublicInfo = { name: string; rating: number; rank: string; code: string };
 export type FriendStatus = "pending_out" | "pending_in" | "friends";
 export type Friend = PublicInfo & { uid: string; status: FriendStatus; online: boolean };
-
-/** Stable 6-character friend code from the account id. */
-export function friendCodeFor(uid: string): string {
-  const A = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
-  let h = 2166136261;
-  for (let i = 0; i < uid.length; i++) h = Math.imul(h ^ uid.charCodeAt(i), 16777619) >>> 0;
-  let out = "";
-  for (let i = 0; i < 6; i++) {
-    out += A[h % A.length];
-    h = Math.floor(h / A.length) ^ Math.imul(h, 2654435761) >>> 0;
-  }
-  return out;
-}
 
 export async function claimFriendCode(uid: string): Promise<string> {
   const code = friendCodeFor(uid);
